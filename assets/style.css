@@ -210,18 +210,43 @@ a.tag:hover { color: var(--accent); }
   .site-header { flex-direction: column; gap: 0.4rem; }
 }
 
-/* home hero: full-width band with the Topographic ASCII background
-   (assets/js/hero-background.js). The text stays plain HTML above it. */
-html { overflow-x: clip; } /* the 100vw band must not add a horizontal scroll */
-.hero {
-  position: relative;
-  isolation: isolate;
-  margin: -1.25rem calc(50% - 50vw) 2rem;
-  padding: 4rem calc(50vw - 50%) 4rem;
-}
-.hero .copy { position: relative; z-index: 1; }
+/* home hero */
+.hero { padding: 2.75rem 0 3rem; }
 .hero .hello { margin-top: 0; }
 .hero .tagline { margin-bottom: 0; }
-@media (max-width: 480px) {
-  .hero { padding-top: 3.5rem; padding-bottom: 3rem; }
+
+/* Topographic ASCII background (assets/js/ascii-background.js): a fixed layer
+   behind the page, fainter under the text column so it stays readable.
+   --ascii-margin / --ascii-column are the strengths beside / under the text. */
+.ascii-bg {
+  --ascii-margin: 0.9;
+  --ascii-column: 0.2;
+  --ascii-half: 21rem; /* half the text column, plus some air */
+  --ascii-fade: 9rem;
+  position: fixed;
+  inset: 0;
+  height: 100lvh; /* no resize when mobile browser bars collapse */
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask-image: var(--ascii-mask);
+  mask-image: var(--ascii-mask);
+  --ascii-mask: linear-gradient(
+    to right,
+    rgb(0 0 0 / var(--ascii-margin)) calc(50% - var(--ascii-half) - var(--ascii-fade)),
+    rgb(0 0 0 / var(--ascii-column)) calc(50% - var(--ascii-half)),
+    rgb(0 0 0 / var(--ascii-column)) calc(50% + var(--ascii-half)),
+    rgb(0 0 0 / var(--ascii-margin)) calc(50% + var(--ascii-half) + var(--ascii-fade))
+  );
+}
+/* posts: long reads, so quieter */
+.ascii-bg--soft {
+  --ascii-margin: 0.4;
+  --ascii-column: 0.08;
+}
+/* the engine paints on black: flip lightness but keep the hues on a light page */
+@media (prefers-color-scheme: light) {
+  .ascii-bg { filter: invert(1) hue-rotate(180deg); }
+}
+@media print {
+  .ascii-bg { display: none; }
 }

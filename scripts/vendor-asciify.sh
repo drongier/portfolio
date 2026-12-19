@@ -18,7 +18,7 @@ cd "$WORK"
 npm init -y >/dev/null
 npm install --no-audit --no-fund "asciify-engine@$VERSION" esbuild >/dev/null
 
-# Only what the hero uses: background() and the Topographic preset.
+# Only what the site uses: background() and the Topographic preset.
 echo "export { background, topographic } from 'asciify-engine/kit';" > entry.js
 
 rm -rf "$OUT"

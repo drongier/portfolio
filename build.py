@@ -216,8 +216,9 @@ def build() -> None:
     )
 
     def shell(
-        page_title: str, content: str, root_prefix: str, description: str, scripts: str = ""
+        page_title: str, content: str, root_prefix: str, description: str, ascii_bg: str = ""
     ) -> str:
+        """Wrap content in the base page; ascii_bg is the CSS class of the ASCII layer, if any."""
         title = html.escape(f"{page_title} | {site['name']}")
         return render_template(
             "base.html",
@@ -231,7 +232,14 @@ def build() -> None:
             css_path=root_prefix + "/assets/style.css",
             footer_links=footer_links,
             year=year,
-            scripts=scripts,
+            background=(
+                f'<div class="{ascii_bg}" aria-hidden="true"></div>' if ascii_bg else ""
+            ),
+            scripts=(
+                f'<script type="module" src="{root_prefix}/assets/js/ascii-background.js"></script>'
+                if ascii_bg
+                else ""
+            ),
         )
 
     def post_item(p: dict, href: str, heading: str) -> str:
@@ -278,8 +286,7 @@ def build() -> None:
             home_content,
             ".",
             site.get("tagline", ""),
-            # ASCII background behind the hero, home page only
-            scripts='<script type="module" src="./assets/js/hero-background.js"></script>',
+            ascii_bg="ascii-bg",
         ),
         encoding="utf-8",
     )
@@ -314,7 +321,14 @@ def build() -> None:
         post_dir = blog_dir / p["slug"]
         post_dir.mkdir()
         (post_dir / "index.html").write_text(
-            shell(p["title"], post_content, "../..", p["excerpt"]), encoding="utf-8"
+            shell(
+                p["title"],
+                post_content,
+                "../..",
+                p["excerpt"],
+                ascii_bg="ascii-bg ascii-bg--soft",
+            ),
+            encoding="utf-8",
         )
 
     # ---- category pages (blog/category/<slug>/ is three levels deep)

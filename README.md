@@ -48,8 +48,9 @@ Le script génère automatiquement : la page d'accueil (bio + projets + 3 dernie
 
 Le site sera publié sur `https://drongier.github.io/portfolio/`.
 
-## Fond ASCII de l'accueil
+## Fond ASCII
 
-Le bandeau de la page d'accueil (`#hero`) affiche le fond animé *Topographic* d'[asciify-engine](https://asciify.org/backgrounds) (MIT).
-Le moteur est embarqué dans `assets/vendor/asciify/` pour que le site reste sans dépendance ; l'intégration est dans `assets/js/hero-background.js`.
+La page d'accueil et les articles (en plus discret) affichent en arrière-plan le fond animé *Topographic* d'[asciify-engine](https://asciify.org/backgrounds) (MIT).
+Le moteur est embarqué dans `assets/vendor/asciify/` pour que le site reste sans dépendance ; l'intégration est dans `assets/js/ascii-background.js`.
+L'intensité se règle dans `assets/style.css` (`.ascii-bg` et `.ascii-bg--soft`) : `--ascii-margin` dans les marges, `--ascii-column` sous le texte.
 Pour mettre le moteur à jour (Node requis, une seule fois) : `./scripts/vendor-asciify.sh` ou `./scripts/vendor-asciify.sh <version>`.

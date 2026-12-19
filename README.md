@@ -47,3 +47,9 @@ Le script génère automatiquement : la page d'accueil (bio + projets + 3 dernie
 3. Le workflow `.github/workflows/pages.yml` build et déploie automatiquement à chaque push sur `main`.
 
 Le site sera publié sur `https://drongier.github.io/portfolio/`.
+
+## Fond ASCII de l'accueil
+
+Le bandeau de la page d'accueil (`#hero`) affiche le fond animé *Topographic* d'[asciify-engine](https://asciify.org/backgrounds) (MIT).
+Le moteur est embarqué dans `assets/vendor/asciify/` pour que le site reste sans dépendance ; l'intégration est dans `assets/js/hero-background.js`.
+Pour mettre le moteur à jour (Node requis, une seule fois) : `./scripts/vendor-asciify.sh` ou `./scripts/vendor-asciify.sh <version>`.

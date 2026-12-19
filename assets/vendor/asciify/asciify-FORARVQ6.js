@@ -1,0 +1,1 @@
+import{r as e}from"./asciify-BV5G7KLO.js";var a=e({id:"halo",name:"Halo",description:"A corona breathes slowly round the middle, its rays turning; the centre stays empty for a headline.",cellSize:11,scene:"halo",charset:" .\xB7:-=+*",hover:"lantern",middle:!1,feather:.12});export{a};

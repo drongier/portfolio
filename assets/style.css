@@ -209,3 +209,19 @@ a.tag:hover { color: var(--accent); }
 @media (max-width: 480px) {
   .site-header { flex-direction: column; gap: 0.4rem; }
 }
+
+/* home hero: full-width band with the Topographic ASCII background
+   (assets/js/hero-background.js). The text stays plain HTML above it. */
+html { overflow-x: clip; } /* the 100vw band must not add a horizontal scroll */
+.hero {
+  position: relative;
+  isolation: isolate;
+  margin: -1.25rem calc(50% - 50vw) 2rem;
+  padding: 4rem calc(50vw - 50%) 4rem;
+}
+.hero .copy { position: relative; z-index: 1; }
+.hero .hello { margin-top: 0; }
+.hero .tagline { margin-bottom: 0; }
+@media (max-width: 480px) {
+  .hero { padding-top: 3.5rem; padding-bottom: 3rem; }
+}

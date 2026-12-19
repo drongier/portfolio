@@ -1,0 +1,1 @@
+import{r as e}from"./asciify-BV5G7KLO.js";var r=e({id:"mesh",name:"Mesh",description:"Four soft lights on slow paths: a gradient mesh written in characters.",cellSize:11,scene:"mesh",charset:" .:-=+*#%@",hover:"trail"});export{r as a};

@@ -1,0 +1,1 @@
+import{r as e}from"./asciify-BV5G7KLO.js";var o=e({id:"constellation",name:"Constellation",description:"Points wander and neighbours close enough are linked by fine lines that come and go.",cellSize:11,scene:"constellation",charset:" .\xB7:+*#",hover:"lantern",tune:()=>({blend:"off"})});export{o as a};

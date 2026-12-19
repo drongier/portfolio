@@ -1,0 +1,1 @@
+import{r as e}from"./asciify-BV5G7KLO.js";var n=e({id:"interference",name:"Interference",description:"Two fine ring grids from slowly orbiting centres; where they cross, moir\xE9 bands open and close.",cellSize:11,scene:"interference",charset:" .:-=+*#",hover:"lantern"});export{n as a};

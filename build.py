@@ -215,7 +215,9 @@ def build() -> None:
         f'<a href="{url}">{label}</a>' for label, url in site.get("links", {}).items()
     )
 
-    def shell(page_title: str, content: str, root_prefix: str, description: str) -> str:
+    def shell(
+        page_title: str, content: str, root_prefix: str, description: str, scripts: str = ""
+    ) -> str:
         title = html.escape(f"{page_title} | {site['name']}")
         return render_template(
             "base.html",
@@ -229,6 +231,7 @@ def build() -> None:
             css_path=root_prefix + "/assets/style.css",
             footer_links=footer_links,
             year=year,
+            scripts=scripts,
         )
 
     def post_item(p: dict, href: str, heading: str) -> str:
@@ -270,7 +273,15 @@ def build() -> None:
         blog_link="./blog/",
     )
     (OUT / "index.html").write_text(
-        shell("Accueil", home_content, ".", site.get("tagline", "")), encoding="utf-8"
+        shell(
+            "Accueil",
+            home_content,
+            ".",
+            site.get("tagline", ""),
+            # ASCII background behind the hero, home page only
+            scripts='<script type="module" src="./assets/js/hero-background.js"></script>',
+        ),
+        encoding="utf-8",
     )
 
     # ---- blog index

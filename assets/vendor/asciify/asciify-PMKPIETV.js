@@ -1,0 +1,1 @@
+import{r as e}from"./asciify-BV5G7KLO.js";var n=e({id:"contour",name:"Contour",description:"Survey lines over a slowly shifting terrain, every fifth an index line.",cellSize:11,scene:"contour",charset:" .\xB7-~=",hover:"lantern"});export{n as a};

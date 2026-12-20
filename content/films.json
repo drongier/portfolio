@@ -1,0 +1,13 @@
+[
+  {
+    "title": "Her",
+    "year": 2013,
+    "director": "Spike Jonze",
+    "countries": ["US"],
+    "watched": "2013",
+    "rating": 9,
+    "synopsis": "Los Angeles, dans un futur proche. Theodore gagne sa vie en écrivant les lettres intimes des autres et se remet mal de sa séparation. Il installe un système d'exploitation doté d'une conscience, Samantha. Peu à peu, il tombe amoureux de cette voix.",
+    "poster": "her.jpg",
+    "color": "#cf143f"
+  }
+]

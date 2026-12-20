@@ -1,0 +1,359 @@
+/* Film collection: trading cards in clear sleeves. Loaded on /films/ only. */
+
+/* Billing-block lettering, like the credits at the bottom of a poster. */
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 600;
+  font-display: swap;
+  src: url("vendor/barlow-condensed/barlow-condensed-vietnamese-600.woff2") format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1,
+    U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329,
+    U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 600;
+  font-display: swap;
+  src: url("vendor/barlow-condensed/barlow-condensed-latin-ext-600.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 600;
+  font-display: swap;
+  src: url("vendor/barlow-condensed/barlow-condensed-latin-600.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.films-header { margin-bottom: 1.75rem; }
+.films-header h1 { margin: 0 0 0.2rem; font-size: 1.9rem; }
+.films-header p { margin: 0; }
+.films-credit { margin: 1rem 0 0; font-size: 0.875rem; }
+.films-credit a { color: inherit; }
+
+/* ---- filters and sorting */
+.film-tools {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.5fr);
+  gap: 0.75rem 0.6rem;
+  margin-bottom: 1.25rem;
+}
+.film-tools label { color: var(--muted); font-size: 0.875rem; }
+.film-tools select {
+  display: block;
+  width: 100%;
+  height: 2.5rem;
+  margin-top: 0.2rem;
+  padding: 0 1.6rem 0 0.7rem;
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  color: var(--text);
+  background:
+    linear-gradient(45deg, #0000 50%, var(--muted) 50%) right 0.95rem center / 0.32rem 0.32rem,
+    linear-gradient(-45deg, #0000 50%, var(--muted) 50%) right 0.65rem center / 0.32rem 0.32rem,
+    var(--bg);
+  background-repeat: no-repeat;
+  font: inherit;
+  font-size: 0.95rem;
+  text-overflow: ellipsis;
+}
+.film-tools select:hover:enabled { border-color: var(--accent); }
+.film-tools select:disabled { opacity: 0.5; }
+/* number of films, then what is picked; as tall as a chip so nothing jumps */
+.film-summary {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  min-height: 2rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.film-chips { display: contents; list-style: none; }
+.film-chips li { max-width: 100%; }
+.film-chips button {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 100%;
+  min-height: 2rem;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.film-chips button::after { content: "×" / ""; font-size: 1.15rem; line-height: 1; }
+.film-chips button:hover { background: color-mix(in srgb, var(--accent) 20%, var(--bg)); }
+.film-summary [type="reset"] {
+  min-height: 2rem;
+  padding: 0;
+  border: 0;
+  color: var(--accent);
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+/* they need the script */
+@media (scripting: none) {
+  .film-tools { display: none; }
+}
+
+/* ---- sleeves: a plain black panel, the same in both themes. It sticks out of
+   the text column by its own padding, so the sleeves line up with the text. */
+.sleeves {
+  --gap: 0.7rem;
+  --edge: 0.8rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0 calc(-1 * var(--edge));
+  padding: var(--edge);
+  list-style: none;
+  border-radius: 0.75rem;
+  background: #121317;
+  box-shadow: inset 0 0 0 1px #ffffff17;
+}
+
+/* ---- pocket: a clear sleeve, welded on its edges and open at the top */
+.pocket {
+  container-type: inline-size;
+  position: relative;
+  padding: 0.45rem;
+  border-radius: 0.3rem;
+  background: linear-gradient(160deg, #ffffff12, #ffffff05 45%, #ffffff0d);
+  box-shadow: inset 0 0 0 1px #ffffff1c, inset 0 2px 0 #ffffff24;
+  perspective: 50rem;
+}
+/* plastic reflection, over the card */
+.pocket::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    #fff0 18%, #ffffff1c 19%, #ffffff0a 31%, #fff0 32%,
+    #fff0 37%, #ffffff12 38%, #fff0 43%
+  );
+  pointer-events: none;
+}
+.pocket:hover { z-index: 1; }
+/* Three empty pockets always follow the cards: show those that complete the last
+   row, or a whole row when there is no card at all. */
+.pocket--empty { aspect-ratio: 0.62; /* a pocket with its card */ }
+@media (min-width: 601px) {
+  .pocket--empty:nth-child(3n + 1):not(:first-child),
+  .pocket--empty:nth-child(3n + 1):not(:first-child) ~ .pocket--empty { display: none; }
+}
+
+/* ---- card: every size is in cqi (1% of the pocket), so it scales as one
+   object. --card, --ink, --shade and --name-length come from build.py. */
+.card {
+  --pad: 4cqi;
+  position: relative;
+  display: grid;
+  padding: var(--pad) var(--pad) 3.4cqi;
+  border-radius: 4.8cqi;
+  color: var(--ink);
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px #ffffff38,
+    0 1px 2px #0009,
+    0 0.5rem 0.9rem -0.3rem #000b;
+  font-family: "Barlow Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+  font-weight: 600;
+  line-height: 1;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.2s ease-out;
+}
+.card p, .card h2 { margin: 0; }
+.pocket--out .card { visibility: hidden; }
+/* the whole card is the button */
+.card-open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+}
+.card-heading { border-radius: inherit; }
+.card-open:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.card-poster {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  margin-bottom: 2.4cqi;
+  border-radius: 2cqi;
+}
+/* one line whatever the name: long ones shrink to the width of the card */
+.card-director {
+  display: flex;
+  align-items: center;
+  height: 11cqi;
+  font-size: min(11cqi, 200cqi / var(--name-length));
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.card-facts {
+  display: flex;
+  justify-content: space-between;
+  font-size: max(0.75rem, 7.5cqi);
+  font-variant-numeric: tabular-nums;
+}
+
+/* foil: a light that follows the mouse, see js/films.js */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at var(--light-x, 50%) var(--light-y, 50%), #ffffffa0, #fff0 60%),
+    /* a narrow rainbow band: the rest of the poster keeps its own colours */
+    linear-gradient(
+      115deg,
+      #fff0 40%, #ff8a8a80 44%, #ffe98a80 47%, #8affc480 50%, #8ad4ff80 53%,
+      #cf8aff80 56%, #fff0 60%
+    ) var(--light-x, 50%) var(--light-y, 50%) / 300% 300%;
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pocket:hover .card::after { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .card::after { transition: none; }
+}
+
+/* ---- back of the card: the panel takes the place of the poster */
+.card-back {
+  position: absolute;
+  inset: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 2.4cqi;
+  transform: rotateY(180deg);
+}
+.card-back::after { content: none; }
+.card-panel {
+  padding: 5.5cqi 5cqi;
+  overflow-y: auto;
+  border-radius: 2cqi;
+  background: color-mix(in srgb, var(--card) 84%, var(--shade));
+}
+.card-title {
+  font-size: 12cqi;
+  line-height: 0.95;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.card .card-synopsis {
+  margin-top: 4.5cqi;
+  font: 400 max(0.9375rem, 4.6cqi) / 1.5 -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Helvetica, Arial, sans-serif;
+}
+.card-verdict {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  height: 18.5cqi; /* the director, year and country on the other side */
+  line-height: 18.5cqi;
+}
+.card-watched { font-size: 6.2cqi; }
+.card-rating { font-size: 21cqi; font-variant-numeric: tabular-nums; }
+.card-rating span { margin-left: 0.6cqi; font-size: 8cqi; }
+
+/* ---- card out of its pocket, see js/films.js */
+.card-dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1rem;
+  overflow: hidden auto;
+  border: 0;
+  background: none;
+}
+.card-dialog[open] {
+  display: grid;
+  align-content: safe center;
+  justify-items: center;
+  gap: 1.25rem;
+}
+.card-dialog::backdrop { background: #000000b8; animation: card-fade-in 0.4s; }
+.card-stage {
+  container-type: inline-size;
+  width: min(22rem, 100vw - 3rem, max(16rem, (100dvh - 7.5rem) * 0.6));
+}
+.card-flipper {
+  position: relative;
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+.card-flipper > .card {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.card-actions { display: flex; gap: 0.6rem; animation: card-fade-in 0.4s; }
+.card-actions button {
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 1px solid #ffffff59;
+  border-radius: 999px;
+  color: #fff;
+  background: #000000b8;
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.card-actions button:hover { border-color: #fff; }
+.card-actions button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.is-leaving .card-actions, .is-leaving::backdrop { opacity: 0; transition: opacity 0.4s; }
+@keyframes card-fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .card-actions, .card-dialog::backdrop { animation: none; }
+}
+
+/* ---- phones: two cards per row */
+@media (max-width: 600px) {
+  .film-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .film-tools label:nth-of-type(5) { grid-column: 1 / -1; }
+  .film-tools select { height: 2.75rem; font-size: 1rem; } /* under 16px, iOS zooms in */
+  .film-chips button, .film-summary [type="reset"] { min-height: 2.5rem; }
+  .sleeves {
+    --gap: 0.5rem;
+    --edge: 0.6rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pocket--empty:nth-child(2n + 1):not(:first-child),
+  .pocket--empty:nth-child(2n + 1):not(:first-child) ~ .pocket--empty { display: none; }
+}

@@ -27,6 +27,11 @@ MONTHS_FR = [
     "juillet", "août", "septembre", "octobre", "novembre", "décembre",
 ]
 
+DEFAULT_CARD_COLOR = "#2b2d33"
+FILM_FIELDS = ("title", "year", "director", "countries", "poster", "watched", "rating")
+# a viewing date can be as vague as the memory of it: "2014", "2014-03" or "2014-03-12"
+WATCHED_FORMATS = {4: "%Y", 7: "%Y-%m", 10: "%Y-%m-%d"}
+
 
 # ---------------------------------------------------------------- markdown
 def inline(text: str) -> str:
@@ -159,6 +164,59 @@ def load_categories() -> list:
     return json.loads((CONTENT / "categories.json").read_text(encoding="utf-8"))
 
 
+def parse_watched(value: str) -> datetime | None:
+    try:
+        return datetime.strptime(value, WATCHED_FORMATS[len(value)])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def load_films() -> list[dict]:
+    """Films, most recently seen first; stops the build on an incomplete entry."""
+    films = json.loads((CONTENT / "films.json").read_text(encoding="utf-8"))
+
+    def check(f: dict, ok: bool, problem: str) -> None:
+        if not ok:
+            raise SystemExit(f"films.json: {f.get('title', 'untitled film')}: {problem}")
+
+    for f in films:
+        missing = [field for field in FILM_FIELDS if field not in f]
+        check(
+            f,
+            not missing,
+            f"missing {', '.join(missing)} (watched and rating can be null when unknown)",
+        )
+        check(
+            f,
+            f["watched"] is None or parse_watched(f["watched"]) is not None,
+            'watched must be "YYYY-MM-DD", "YYYY-MM", "YYYY" or null',
+        )
+        check(
+            f,
+            f["rating"] is None
+            or (isinstance(f["rating"], (int, float)) and 0 <= f["rating"] <= 10),
+            "rating must be a number from 0 to 10, or null",
+        )
+        check(
+            f,
+            all(re.fullmatch(r"[A-Z]{2}", c) for c in f["countries"]) and bool(f["countries"]),
+            'countries must be two-letter codes, like ["FR", "IT"]',
+        )
+        check(
+            f,
+            (ASSETS / "films" / f["poster"]).is_file(),
+            f"no poster assets/films/{f['poster']}",
+        )
+        check(
+            f,
+            re.fullmatch(r"#[0-9a-fA-F]{6}", f.setdefault("color", DEFAULT_CARD_COLOR)) is not None,
+            "color must look like #cf143f",
+        )
+    # same order as the default sort of js/films.js, undated films last
+    films.sort(key=lambda f: f["watched"] or "", reverse=True)
+    return films
+
+
 def load_posts() -> list[dict]:
     posts = []
     for path in sorted((CONTENT / "blog").glob("*.md")):
@@ -196,6 +254,51 @@ def time_tag(d: datetime, lang: str) -> str:
     return f'<time datetime="{d:%Y-%m-%d}">{format_date(d, lang)}</time>'
 
 
+def ink_for(color: str) -> str:
+    """White or near-black, whichever reads best on a #rrggbb background (WCAG)."""
+    channels = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels)
+    luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    return "#ffffff" if 1.05 / (luminance + 0.05) >= (luminance + 0.05) / 0.056 else "#111111"
+
+
+def watched_html(watched: str | None, lang: str) -> str:
+    if watched is None:
+        return "Date inconnue"
+    d = parse_watched(watched)
+    preposition, text = {
+        4: ("en", str(d.year)),
+        7: ("en", f"{MONTHS_FR[d.month - 1]} {d.year}"),
+        10: ("le", format_date(d, lang)),
+    }[len(watched)]
+    return f'Vu {preposition} <time datetime="{watched}">{text}</time>'
+
+
+def film_card(f: dict, root_prefix: str, lang: str) -> str:
+    ink = ink_for(f["color"])
+    if f["rating"] is None:
+        rating_html = "<span>Non noté</span>"
+    else:
+        rating_html = f"{f['rating']:g}".replace(".", ",") + "<span>/10</span>"
+    return render_template(
+        "film-card.html",
+        title=html.escape(f["title"]),
+        year=f["year"],
+        director=html.escape(f["director"]),
+        countries=" / ".join(f["countries"]),
+        country_codes=" ".join(f["countries"]),
+        watched=f["watched"] or "",
+        watched_html=watched_html(f["watched"], lang),
+        rating_html=rating_html,
+        synopsis=html.escape(f.get("synopsis", "")),
+        poster=html.escape(f"{root_prefix}/assets/films/{f['poster']}"),
+        color=f["color"],
+        ink=ink,
+        shade="#000000" if ink == "#ffffff" else "#ffffff",
+        name_length=len(f["director"]),
+    )
+
+
 # ---------------------------------------------------------------- build
 def build() -> None:
     site = load_site()
@@ -203,6 +306,7 @@ def build() -> None:
     projects = load_projects()
     posts = load_posts()
     categories = load_categories()
+    films = load_films()
     year = str(datetime.now().year)
 
     # clean output, copy assets
@@ -216,9 +320,21 @@ def build() -> None:
     )
 
     def shell(
-        page_title: str, content: str, root_prefix: str, description: str, ascii_bg: str = ""
+        page_title: str,
+        content: str,
+        root_prefix: str,
+        description: str,
+        ascii_bg: str = "",
+        css: str = "",
+        js: str = "",
     ) -> str:
-        """Wrap content in the base page; ascii_bg is the CSS class of the ASCII layer, if any."""
+        """Wrap content in the base page.
+
+        ascii_bg is the CSS class of the ASCII layer, if any; css and js are the
+        page's own files in assets/, if any.
+        """
+        if ascii_bg:
+            js = "js/ascii-background.js"
         title = html.escape(f"{page_title} | {site['name']}")
         return render_template(
             "base.html",
@@ -229,16 +345,18 @@ def build() -> None:
             content=content,
             home_link=root_prefix + "/",
             blog_link=root_prefix + "/blog/",
+            films_link=root_prefix + "/films/",
             css_path=root_prefix + "/assets/style.css",
+            page_css=(
+                f'<link rel="stylesheet" href="{root_prefix}/assets/{css}">' if css else ""
+            ),
             footer_links=footer_links,
             year=year,
             background=(
                 f'<div class="{ascii_bg}" aria-hidden="true"></div>' if ascii_bg else ""
             ),
             scripts=(
-                f'<script type="module" src="{root_prefix}/assets/js/ascii-background.js"></script>'
-                if ascii_bg
-                else ""
+                f'<script type="module" src="{root_prefix}/assets/{js}"></script>' if js else ""
             ),
         )
 
@@ -348,7 +466,28 @@ def build() -> None:
             encoding="utf-8",
         )
 
-    print(f"Site built in {OUT} ({len(posts)} post(s), {len(projects)} project(s)).")
+    # ---- films
+    films_content = render_template(
+        "films.html", cards_html="".join(film_card(f, "..", lang) for f in films)
+    )
+    films_dir = OUT / "films"
+    films_dir.mkdir()
+    (films_dir / "index.html").write_text(
+        shell(
+            "Films",
+            films_content,
+            "..",
+            f"Les films vus par {site['name']}, rangés comme des cartes.",
+            css="films.css",
+            js="js/films.js",
+        ),
+        encoding="utf-8",
+    )
+
+    print(
+        f"Site built in {OUT} "
+        f"({len(posts)} post(s), {len(projects)} project(s), {len(films)} film(s))."
+    )
 
 
 if __name__ == "__main__":

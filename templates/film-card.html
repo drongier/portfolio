@@ -1,0 +1,20 @@
+<li class="pocket" style="--card: $color; --ink: $ink; --shade: $shade; --name-length: $name_length" data-title="$title" data-year="$year" data-director="$director" data-countries="$country_codes" data-watched="$watched">
+  <article class="card">
+    <h2 class="card-heading"><button class="card-open" type="button" aria-haspopup="dialog"><span class="visually-hidden">$title</span></button></h2>
+    <img class="card-poster" src="$poster" alt="Affiche de $title" width="780" height="1170" loading="lazy">
+    <p class="card-director">$director</p>
+    <p class="card-facts"><span>$year</span><span>$countries</span></p>
+  </article>
+  <template>
+    <div class="card card-back">
+      <div class="card-panel">
+        <h2 class="card-title">$title</h2>
+        <p class="card-synopsis">$synopsis</p>
+      </div>
+      <div class="card-verdict">
+        <p class="card-watched">$watched_html</p>
+        <p class="card-rating">$rating_html</p>
+      </div>
+    </div>
+  </template>
+</li>

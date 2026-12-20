@@ -1,0 +1,48 @@
+<header class="films-header">
+  <h1>Films</h1>
+  <p class="muted">Les films que j'ai vus, rangés comme des cartes.</p>
+</header>
+<form class="film-tools" autocomplete="off">
+  <label>Vu en
+    <select name="watched"><option value="">Toutes</option></select>
+  </label>
+  <label>Sorti en
+    <select name="year"><option value="">Toutes</option></select>
+  </label>
+  <label>Réalisateur
+    <select name="director"><option value="">Tous</option></select>
+  </label>
+  <label>Pays
+    <select name="country"><option value="">Tous</option></select>
+  </label>
+  <label>Trier par
+    <select name="sort">
+      <option value="watched-desc">Derniers vus</option>
+      <option value="watched-asc">Premiers vus</option>
+      <option value="year-desc">Sortie récente</option>
+      <option value="year-asc">Sortie ancienne</option>
+      <option value="director">Réalisateur A–Z</option>
+      <option value="country">Pays A–Z</option>
+    </select>
+  </label>
+  <div class="film-summary">
+    <span role="status"></span>
+    <ul class="film-chips" aria-label="Filtres actifs"></ul>
+    <button type="reset" hidden>Tout effacer</button>
+  </div>
+</form>
+<ol class="sleeves">
+$cards_html
+<li class="pocket pocket--empty" aria-hidden="true"></li>
+<li class="pocket pocket--empty" aria-hidden="true"></li>
+<li class="pocket pocket--empty" aria-hidden="true"></li>
+</ol>
+<p class="films-credit muted">Affiches : <a href="https://www.themoviedb.org/">TMDB</a></p>
+
+<dialog class="card-dialog">
+  <div class="card-stage"><div class="card-flipper"></div></div>
+  <div class="card-actions">
+    <button type="button" data-action="flip">Retourner</button>
+    <button type="button" data-action="close">Ranger la carte</button>
+  </div>
+</dialog>

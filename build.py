@@ -333,8 +333,7 @@ def build() -> None:
         ascii_bg is the CSS class of the ASCII layer, if any; css and js are the
         page's own files in assets/, if any.
         """
-        if ascii_bg:
-            js = "js/ascii-background.js"
+        scripts = (["js/ascii-background.js"] if ascii_bg else []) + ([js] if js else [])
         title = html.escape(f"{page_title} | {site['name']}")
         return render_template(
             "base.html",
@@ -355,8 +354,9 @@ def build() -> None:
             background=(
                 f'<div class="{ascii_bg}" aria-hidden="true"></div>' if ascii_bg else ""
             ),
-            scripts=(
-                f'<script type="module" src="{root_prefix}/assets/{js}"></script>' if js else ""
+            scripts="\n".join(
+                f'<script type="module" src="{root_prefix}/assets/{path}"></script>'
+                for path in scripts
             ),
         )
 
@@ -477,7 +477,8 @@ def build() -> None:
             "Films",
             films_content,
             "..",
-            f"Les films vus par {site['name']}, rangés comme des cartes.",
+            f"Les films vus par {site['name']}, en commençant par le dernier.",
+            ascii_bg="ascii-bg ascii-bg--dark",
             css="films.css",
             js="js/films.js",
         ),

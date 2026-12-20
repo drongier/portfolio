@@ -82,7 +82,7 @@ Le site sera publié sur `https://drongier.github.io/portfolio/`.
 
 ## Fond ASCII
 
-La page d'accueil et les articles (en plus discret) affichent en arrière-plan le fond animé *Topographic* d'[asciify-engine](https://asciify.org/backgrounds) (MIT).
+La page d'accueil, les articles (en plus discret) et la page Films (toujours en sombre) affichent en arrière-plan le fond animé *Topographic* d'[asciify-engine](https://asciify.org/backgrounds) (MIT).
 Le moteur est embarqué dans `assets/vendor/asciify/` pour que le site reste sans dépendance ; l'intégration est dans `assets/js/ascii-background.js`.
-L'intensité se règle dans `assets/style.css` (`.ascii-bg` et `.ascii-bg--soft`) : `--ascii-margin` dans les marges, `--ascii-column` sous le texte.
+L'intensité se règle dans `assets/style.css` (`.ascii-bg` et `.ascii-bg--soft`) et `assets/films.css` (`.ascii-bg--dark`) : `--ascii-margin` dans les marges, `--ascii-column` sous le texte.
 Pour mettre le moteur à jour (Node requis, une seule fois) : `./scripts/vendor-asciify.sh` ou `./scripts/vendor-asciify.sh <version>`.

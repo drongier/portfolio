@@ -29,6 +29,24 @@
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* ---- always dark, whatever the visitor's theme: the posters bring the colour */
+:root {
+  color-scheme: dark;
+  --text: #e5e7eb;
+  --muted: #9ca3af;
+  --accent: #60a5fa;
+  --border: #2d333b;
+  --bg: #0a0b0e;
+  --code-bg: #1f242b;
+  --pill-text: #c4c9d1;
+}
+/* the ASCII layer of the home page, dimmer and never inverted */
+.ascii-bg--dark {
+  --ascii-margin: 0.45;
+  --ascii-column: 0.08;
+  filter: none;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

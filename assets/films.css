@@ -43,7 +43,6 @@
 .films-header h1 { margin: 0 0 0.2rem; font-size: 1.9rem; }
 .films-header p { margin: 0; }
 .films-credit { margin: 1rem 0 0; font-size: 0.875rem; }
-.films-credit a { color: inherit; }
 
 /* ---- filters and sorting */
 .film-tools {
